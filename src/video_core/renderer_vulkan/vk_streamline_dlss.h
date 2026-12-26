@@ -80,7 +80,9 @@ public:
 
     /// Records one evaluation into the output image (RGBA16F at the upscale size, GENERAL
     /// layout). Returns false when DLSS can't run, so the caller can fall back to FSR 3.1.
-    bool Upscale(const Inputs& inputs, std::optional<OcarinaMode> ocarina = std::nullopt);
+    /// On success, history_reset reports the frame's effective reset for the writeback trace.
+    bool Upscale(const Inputs& inputs, std::optional<OcarinaMode> ocarina = std::nullopt,
+                 bool* history_reset = nullptr);
 
     [[nodiscard]] bool Failed() const noexcept {
         return failed.load();

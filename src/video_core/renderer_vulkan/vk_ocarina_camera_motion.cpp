@@ -1011,6 +1011,7 @@ OcarinaUpscaler::RecordResult OcarinaUpscaler::Record(
         bias_image = *effects.bias;
     }
 
+    bool writeback_reset = reset;
 #ifdef EGLANTINE_STREAMLINE
     if (state.dlss &&
         !state.dlss->Upscale(
@@ -1031,7 +1032,7 @@ OcarinaUpscaler::RecordResult OcarinaUpscaler::Record(
                 .depth_size = depth_extent,
                 .camera = StreamlineDlssUpscaler::Inputs::Camera{current, *transform},
             },
-            dlss_mode)) {
+            dlss_mode, &writeback_reset)) {
         state.scheduler.InvalidateState();
         return RecordResult::Declined;
     }
@@ -1118,7 +1119,7 @@ OcarinaUpscaler::RecordResult OcarinaUpscaler::Record(
         state.queue.AddSampledImage(state.OutputView(), output_sampler);
         state.queue.AddImage(target);
         state.output_pass.RecordOutput(state.scheduler, state.queue.UpdateData(), *this,
-                                        target_extent, frame, reset);
+                                       target_extent, frame, writeback_reset);
     }
     state.scheduler.InvalidateState();
     state.last_frame = frame;

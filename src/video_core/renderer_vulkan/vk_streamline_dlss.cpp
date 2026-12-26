@@ -542,7 +542,8 @@ std::optional<StreamlineDlssUpscaler::OcarinaMode> StreamlineDlssUpscaler::Selec
     return OcarinaMode{settings.quality, settings.preset, selection};
 }
 
-bool StreamlineDlssUpscaler::Upscale(const Inputs& in, std::optional<OcarinaMode> ocarina) {
+bool StreamlineDlssUpscaler::Upscale(const Inputs& in, std::optional<OcarinaMode> ocarina,
+                                     bool* history_reset) {
     if (failed) {
         return false;
     }
@@ -612,6 +613,9 @@ bool StreamlineDlssUpscaler::Upscale(const Inputs& in, std::optional<OcarinaMode
     }
     const u32 index = frame_gen ? Streamline::FrameGenIndex() : frame_index++;
     const bool set_constants = !frame_gen || Streamline::ClaimFrameConstants(index, constants);
+    if (history_reset) {
+        *history_reset = set_constants ? reset : Streamline::FrameHistoryReset(index);
+    }
     if (frame_gen_inputs) {
         Streamline::NoteFrameGenInputs(index, in.render_size, in.depth.format,
                                        in.motion_vectors.format);
