@@ -185,12 +185,13 @@ void Lsfg4FrameGen::Process(Scheduler& scheduler, VkImage source, u64 count, siz
                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL),
         };
         size_t barrier_count = 2;
+        const auto prior_access =
+            count == 0 ? VkAccessFlags{} : VkAccessFlags{VK_ACCESS_SHADER_WRITE_BIT};
         // A midpoint uses slot zero. Initialize all slots on seed, then order only those written.
         const size_t written = count == 0 ? outputs.size() : generations;
         for (size_t i = 0; i < written; ++i) {
             after[barrier_count++] =
-                Transition(*outputs[i], count == 0 ? VkAccessFlags{} : VK_ACCESS_SHADER_WRITE_BIT,
-                           VK_ACCESS_SHADER_WRITE_BIT,
+                Transition(*outputs[i], prior_access, VK_ACCESS_SHADER_WRITE_BIT,
                            count == 0 ? VK_IMAGE_LAYOUT_UNDEFINED : VK_IMAGE_LAYOUT_GENERAL,
                            VK_IMAGE_LAYOUT_GENERAL);
         }
