@@ -56,6 +56,21 @@ TEST_CASE("Frame generation distinguishes a burst from a faster cadence", "[fram
         REQUIRE(step(17ms) == 3);
     }
 
+    SECTION("ten 10 ms intervals reach the burst limit exactly") {
+        for (int i = 0; i < 9; ++i) {
+            REQUIRE(step(10ms) == 0);
+        }
+        REQUIRE(step(10ms) == 3);
+    }
+
+    SECTION("the burst limit is not rounded down") {
+        for (int i = 0; i < 9; ++i) {
+            REQUIRE(step(10ms) == 0);
+        }
+        REQUIRE(step(9999us) == 0);
+        REQUIRE(step(10ms) == 3);
+    }
+
     SECTION("short catch-up bursts do not accumulate across ordinary frames") {
         for (int burst = 0; burst < 3; ++burst) {
             for (int i = 0; i < 30; ++i) {

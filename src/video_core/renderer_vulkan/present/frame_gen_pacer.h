@@ -69,7 +69,7 @@ private:
     size_t probe_previous_limit{};
     size_t limit{};
     u32 probe_failures{};
-    f32 burst_seconds{};
+    Clock::duration burst_duration{};
 };
 
 } // namespace Vulkan
